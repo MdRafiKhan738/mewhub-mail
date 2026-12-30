@@ -129,8 +129,8 @@ export default function App() {
   };
 
   return (
-    <SafeAreaView style={s.safe}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={[s.safe, screen === 'compose' && { backgroundColor: '#4c1d95' }]}>
+      <StatusBar style={screen === 'compose' ? 'light' : 'dark'} />
       <View style={s.phone}>
         {screen === 'home' && (
           <HomeScreen mails={visibleMails} filter={filter} setFilter={setFilter}
@@ -163,7 +163,9 @@ export default function App() {
           <MoreScreen section={moreSection} setSection={setMoreSection} back={backHome} go={go}
             mails={mails} contacts={contacts} setContacts={setContacts} composeWith={composeWith} toast={toast} />
         )}
-        <BottomNav screen={screen} go={go} onCompose={() => composeWith(emptyDraft)} />
+        {screen !== 'compose' ? (
+          <BottomNav screen={screen} go={go} onCompose={() => composeWith(emptyDraft)} />
+        ) : null}
         <Toast text={toastText} />
       </View>
     </SafeAreaView>
