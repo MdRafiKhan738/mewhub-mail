@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, ui } from '../theme';
@@ -15,7 +15,10 @@ export function Logo({ size = 42 }: { size?: number }) {
   );
 }
 
-export function Avatar({ name, size = 44, color = colors.purple }: { name: string; size?: number; color?: string }) {
+export function Avatar({ name, size = 44, color = colors.purple, photo }: { name: string; size?: number; color?: string; photo?: boolean }) {
+  if (photo) {
+    return <Image source={require('../../assets/rasel.jpg')} style={{ width: size, height: size, borderRadius: size * 0.3 }} resizeMode="cover" accessibilityLabel={name} />;
+  }
   const initials = name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
@@ -61,8 +64,11 @@ export function MailRow({ mail, onPress, onStar }: { mail: Mail; onPress: () => 
           {mail.verified ? <Ionicons name="checkmark-circle" size={16} color={colors.purple} /> : null}
           {mail.attachment ? <Ionicons name="attach" size={15} color={colors.muted} /> : null}
         </View>
-        <Text numberOfLines={1} style={{ fontSize: 13.5, color: colors.muted, marginTop: 2 }}>
-          {mail.preview || mail.subject}
+        <Text numberOfLines={1} style={{ fontSize: 13.5, fontWeight: mail.unread ? '800' : '600', color: colors.ink, marginTop: 2 }}>
+          {mail.subject}
+        </Text>
+        <Text numberOfLines={1} style={{ fontSize: 12.5, color: colors.muted, marginTop: 1 }}>
+          {mail.preview}
         </Text>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 7 }}>
