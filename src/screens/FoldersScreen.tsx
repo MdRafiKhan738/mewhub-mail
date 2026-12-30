@@ -14,6 +14,7 @@ export function FoldersScreen(props: {
   go: (s: Screen) => void;
   openMore: (s: MoreSection) => void;
   toast: (t: string) => void;
+  back: () => void;
 }) {
   const { counts, pickFolder, go, openMore, toast } = props;
   const tile = (icon: React.ReactNode, label: string, onPress: () => void, badge?: number) => (
@@ -37,6 +38,10 @@ export function FoldersScreen(props: {
   return (
     <ScrollView style={ui.screen} contentContainerStyle={{ paddingBottom: 118 }} showsVerticalScrollIndicator={false}>
       <LinearGradient colors={['#4c1d95', '#7c3aed']} style={s.header}>
+        <Pressable onPress={props.back} hitSlop={10} accessibilityLabel="Back"
+          style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="chevron-back" size={22} color="#fff" />
+        </Pressable>
         <Logo size={42} />
         <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900', flex: 1 }}>Post Office</Text>
         <Pressable onPress={() => go('home')} hitSlop={10} accessibilityLabel="Close folders">
@@ -47,7 +52,7 @@ export function FoldersScreen(props: {
       <View style={{ paddingHorizontal: 16, marginTop: -8 }}>
         <Pressable onPress={() => go('settings')} style={[ui.card, ui.row, { gap: 12 }]}>
           <View>
-            <Avatar name={account.name} size={56} color="#312e81" />
+            <Avatar name={account.name} size={56} color="#312e81" photo />
             <View style={s.online} />
           </View>
           <View style={{ flex: 1 }}>

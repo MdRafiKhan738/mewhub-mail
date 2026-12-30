@@ -28,19 +28,26 @@ export function HomeScreen(props: {
   go: (s: Screen) => void;
   toast: (t: string) => void;
   unreadCount: number;
+  onBackFolder: () => void;
 }) {
   const { mails, filter, setFilter, query, setQuery, go, toast } = props;
   return (
     <ScrollView style={ui.screen} contentContainerStyle={ui.scroll} showsVerticalScrollIndicator={false}>
       <View style={[ui.row, { gap: 10 }]}>
+        {props.folderLabel !== 'Inbox' ? (
+          <Pressable onPress={props.onBackFolder} accessibilityLabel="Back to Inbox" hitSlop={8}
+            style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="chevron-back" size={22} color={colors.deep} />
+          </Pressable>
+        ) : null}
         <Logo size={44} />
         <Text style={[ui.h1, { flex: 1 }]}>Post Office</Text>
         <Pressable onPress={() => go('notifications')} style={s.bell} accessibilityLabel="Notifications">
           <Ionicons name="notifications-outline" size={25} color={colors.ink} />
-          <View style={s.bellDot} />
+          {props.unreadCount > 0 ? <View style={s.bellDot} /> : null}
         </Pressable>
         <Pressable onPress={() => go('settings')} accessibilityLabel="Account">
-          <Avatar name={account.name} size={46} color="#312e81" />
+          <Avatar name={account.name} size={46} color="#312e81" photo />
         </Pressable>
       </View>
 
@@ -67,7 +74,7 @@ export function HomeScreen(props: {
               <Ionicons name={c.icon as never} size={17} color={active ? '#fff' : c.id === 'important' ? '#f97316' : c.id === 'starred' ? '#f59e0b' : colors.purple} />
               <Text style={{ fontWeight: '800', fontSize: 13.5, color: active ? '#fff' : colors.ink }}>{c.label}</Text>
               {c.id === 'unread' && props.unreadCount > 0 ? (
-                <View style={s.count}><Text style={s.countText}>{props.unreadCount + 16}</Text></View>
+                <View style={s.count}><Text style={s.countText}>{props.unreadCount}</Text></View>
               ) : null}
             </Pressable>
           );
