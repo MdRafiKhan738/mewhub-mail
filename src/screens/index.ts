@@ -9,3 +9,4 @@ export { MoreScreen } from './MoreScreen';
 export { NotificationsScreen } from './NotificationsScreen';
 export { SettingsScreen } from './SettingsScreen';
 export { TasksScreen } from './TasksScreen';
+export { SignInScreen } from './SignInScreen';

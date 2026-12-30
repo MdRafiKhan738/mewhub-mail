@@ -1,6 +1,6 @@
 export type Screen =
   | 'home' | 'folders' | 'detail' | 'compose' | 'ai' | 'settings'
-  | 'calendar' | 'meet' | 'tasks' | 'more' | 'notifications';
+  | 'calendar' | 'meet' | 'tasks' | 'more' | 'notifications' | 'signin';
 
 export type FolderId =
   | 'inbox' | 'important' | 'official' | 'clients' | 'marketing'
@@ -36,6 +36,8 @@ export interface ComposeDraft {
   subject: string;
   body: string;
   scheduledFor?: string;
+  attachment?: string;
+  priority?: string;
 }
 
 export type MoreSection =

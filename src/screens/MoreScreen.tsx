@@ -5,7 +5,7 @@ import { Avatar, ScreenHeader, ToggleRow } from '../components/ui';
 import { MewCat } from '../components/MewCat';
 import { templates } from '../data';
 import { colors, ui } from '../theme';
-import { uid } from '../utils';
+import { load, save, uid } from '../utils';
 import type { ComposeDraft, ContactItem, Mail, MoreSection, Screen } from '../types';
 
 const sections: { id: MoreSection; label: string; icon: string; color: string }[] = [
@@ -29,27 +29,31 @@ export function MoreScreen(props: {
   setContacts: (c: ContactItem[]) => void;
   composeWith: (d: ComposeDraft) => void;
   toast: (t: string) => void;
+  openSearch: (q: string, label: string) => void;
 }) {
   const { section, setSection, toast } = props;
   const [labelName, setLabelName] = useState('');
-  const [labels, setLabels] = useState(['Client', 'Deal', 'Security', 'Travel', 'HR', 'Orders']);
+  const [labels, setLabels] = useState<string[]>(() => load('labels', ['Client', 'Deal', 'Security', 'Travel', 'HR', 'Orders']));
   const [folderName, setFolderName] = useState('');
-  const [customFolders, setCustomFolders] = useState(['VIP Clients', 'Receipts']);
+  const [customFolders, setCustomFolders] = useState<string[]>(() => load('customFolders', ['VIP Clients', 'Receipts']));
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [query, setQuery] = useState('');
-  const [usedGb, setUsedGb] = useState(12.4);
-  const [security, setSecurity] = useState({ twoFactor: true, alerts: true, recovery: false });
+  const [usedGb, setUsedGb] = useState<number>(() => load('usedGb', 12.4));
+  const [security, setSecurity] = useState(() => load('security', { twoFactor: true, alerts: true, recovery: false }));
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
   const scheduled = props.mails.filter((m) => m.folder === 'scheduled');
 
   const addLabel = () => {
     if (!labelName.trim()) return;
-    setLabels([...labels, labelName.trim()]); setLabelName(''); toast('Label created');
+    const next = [...labels, labelName.trim()]; setLabels(next); save('labels', next); setLabelName(''); toast('Label created');
   };
   const addFolder = () => {
     if (!folderName.trim()) return;
-    setCustomFolders([...customFolders, folderName.trim()]); setFolderName(''); toast('Custom folder created');
+    const next = [...customFolders, folderName.trim()]; setCustomFolders(next); save('customFolders', next); setFolderName(''); toast('Custom folder created');
   };
   const addContact = () => {
     if (!contactName.trim() || !contactEmail.includes('@')) { toast('Add name and valid email'); return; }
@@ -90,7 +94,7 @@ export function MoreScreen(props: {
                     </View>
                   </View>
                 ))}
-              <Pressable onPress={() => props.go('compose')} style={ui.primaryBtn}><Text style={ui.primaryText}>Compose scheduled mail</Text></Pressable>
+              <Pressable onPress={() => props.composeWith({ to: '', subject: '', body: '' })} style={ui.primaryBtn}><Text style={ui.primaryText}>Compose scheduled mail</Text></Pressable>
             </>
           )}
 
@@ -116,7 +120,7 @@ export function MoreScreen(props: {
               <Text style={ui.h2}>Labels</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>
                 {labels.map((l) => (
-                  <Pressable key={l} onPress={() => toast(`Filtering by ${l}`)}
+                  <Pressable key={l} onPress={() => props.openSearch(l, l)}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.soft, borderRadius: 13, paddingHorizontal: 12, paddingVertical: 9 }}>
                     <Ionicons name="pricetag" size={15} color={colors.purple} />
                     <Text style={{ fontWeight: '800', color: colors.deep }}>{l}</Text>
@@ -155,7 +159,7 @@ export function MoreScreen(props: {
             <>
               <Text style={ui.h2}>Custom Folders</Text>
               {customFolders.map((f) => (
-                <Pressable key={f} onPress={() => toast(`Opening ${f}`)} style={[ui.row, { gap: 12 }]}>
+                <Pressable key={f} onPress={() => props.openSearch(f === 'VIP Clients' ? 'Client' : f === 'Receipts' ? 'Invoice' : f, f)} style={[ui.row, { gap: 12 }]}>
                   <Ionicons name="folder" size={30} color={colors.violet} />
                   <Text style={{ flex: 1, fontWeight: '800', color: colors.ink }}>{f}</Text>
                   <Ionicons name="chevron-forward" size={19} color={colors.ink} />
@@ -176,8 +180,9 @@ export function MoreScreen(props: {
                 <View style={{ width: `${Math.round((usedGb / 50) * 100)}%`, height: '100%', backgroundColor: colors.purple, borderRadius: 7 }} />
               </View>
               <Text style={ui.muted}>{Math.round((usedGb / 50) * 100)}% used · Mail, attachments, calendar and files.</Text>
-              <Pressable onPress={() => { setUsedGb(Math.max(8.2, usedGb - 1.6)); toast('Large attachments cleaned'); }} style={ui.ghostBtn}>
-                <Text style={ui.ghostText}>Clean large attachments</Text>
+              <Pressable disabled={usedGb <= 8.2} onPress={() => { const next = Math.max(8.2, +(usedGb - 1.6).toFixed(1)); setUsedGb(next); save('usedGb', next); toast('Large attachments cleaned'); }}
+                style={[ui.ghostBtn, { opacity: usedGb <= 8.2 ? 0.5 : 1 }]}>
+                <Text style={ui.ghostText}>{usedGb <= 8.2 ? 'Storage already clean' : 'Clean large attachments'}</Text>
               </Pressable>
             </>
           )}
@@ -186,14 +191,27 @@ export function MoreScreen(props: {
             <>
               <Text style={ui.h2}>Account & Security</Text>
               <ToggleRow icon="shield-checkmark-outline" title="Two-factor authentication" sub="Authenticator app or security key" value={security.twoFactor}
-                onChange={(v) => { setSecurity({ ...security, twoFactor: v }); toast('Security setting saved'); }} />
+                onChange={(v) => { const n = { ...security, twoFactor: v }; setSecurity(n); save('security', n); toast('Security setting saved'); }} />
               <ToggleRow icon="notifications-outline" title="Sign-in alerts" sub="Alert on new device sign-in" value={security.alerts}
-                onChange={(v) => { setSecurity({ ...security, alerts: v }); toast('Security setting saved'); }} />
+                onChange={(v) => { const n = { ...security, alerts: v }; setSecurity(n); save('security', n); toast('Security setting saved'); }} />
               <ToggleRow icon="key-outline" title="Recovery email" sub="Add a backup recovery address" value={security.recovery}
-                onChange={(v) => { setSecurity({ ...security, recovery: v }); toast('Security setting saved'); }} />
-              <Pressable onPress={() => toast('Password change opens with backend account')} style={ui.ghostBtn}>
-                <Text style={ui.ghostText}>Change password</Text>
+                onChange={(v) => { const n = { ...security, recovery: v }; setSecurity(n); save('security', n); toast('Security setting saved'); }} />
+              <Pressable onPress={() => setPwOpen(!pwOpen)} style={ui.ghostBtn}>
+                <Text style={ui.ghostText}>{pwOpen ? 'Cancel' : 'Change password'}</Text>
               </Pressable>
+              {pwOpen ? (
+                <>
+                  <TextInput value={pw} onChangeText={setPw} secureTextEntry placeholder="New password (8+ characters)"
+                    placeholderTextColor={colors.muted} style={ui.input} />
+                  <TextInput value={pw2} onChangeText={setPw2} secureTextEntry placeholder="Repeat new password"
+                    placeholderTextColor={colors.muted} style={ui.input} />
+                  <Pressable onPress={() => {
+                    if (pw.length < 8) return toast('Password needs 8+ characters');
+                    if (pw !== pw2) return toast('Passwords do not match');
+                    setPw(''); setPw2(''); setPwOpen(false); toast('Password changed');
+                  }} style={ui.primaryBtn}><Text style={ui.primaryText}>Update password</Text></Pressable>
+                </>
+              ) : null}
             </>
           )}
 

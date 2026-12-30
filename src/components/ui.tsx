@@ -82,12 +82,13 @@ export function MailRow({ mail, onPress, onStar }: { mail: Mail; onPress: () => 
 }
 
 export function BottomNav({ screen, go, onCompose }: { screen: Screen; go: (s: Screen) => void; onCompose: () => void }) {
+  const activeTab: Screen = ['home', 'folders', 'ai', 'more'].includes(screen) ? screen : 'home';
   const item = (id: Screen, icon: string, label: string) => (
-    <Pressable key={id} onPress={() => go(id)} style={[s.navItem, screen === id && s.navActive]}>
+    <Pressable key={id} onPress={() => go(id)} accessibilityLabel={label} style={[s.navItem, activeTab === id && s.navActive]}>
       {id === 'ai'
         ? <MewCat size={27} />
-        : <Ionicons name={icon as never} size={24} color={screen === id ? colors.purple : colors.ink} />}
-      <Text style={{ fontSize: 11.5, fontWeight: '800', color: screen === id ? colors.purple : colors.ink }}>{label}</Text>
+        : <Ionicons name={icon as never} size={24} color={activeTab === id ? colors.purple : colors.ink} />}
+      <Text style={{ fontSize: 11.5, fontWeight: '800', color: activeTab === id ? colors.purple : colors.ink }}>{label}</Text>
     </Pressable>
   );
   return (

@@ -1,10 +1,11 @@
-import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar, ScreenHeader, ToggleRow } from '../components/ui';
 import { account } from '../data';
 import { colors, ui } from '../theme';
 import type { MoreSection } from '../types';
+import { load, save } from '../utils';
 
 export interface SettingsState {
   notifications: boolean; smartFilters: boolean; aiSummary: boolean;
@@ -17,8 +18,11 @@ export function SettingsScreen(props: {
   setSettings: (s: SettingsState) => void;
   openMore: (s: MoreSection) => void;
   toast: (t: string) => void;
+  signOut: () => void;
 }) {
   const { settings, setSettings, toast } = props;
+  const [editing, setEditing] = useState(false);
+  const [profile, setProfile] = useState(() => load('profile', { name: account.name, signature: 'Md Rasel · rasel@mewhub.com' }));
   const set = (key: keyof SettingsState) => (value: boolean) => {
     setSettings({ ...settings, [key]: value });
     toast('Setting saved');
@@ -28,23 +32,35 @@ export function SettingsScreen(props: {
       <ScreenHeader title="Settings" onBack={props.back} />
       <ScrollView contentContainerStyle={[ui.scroll, { paddingTop: 4 }]} showsVerticalScrollIndicator={false}>
         <View style={[ui.card, ui.row, { gap: 13 }]}>
-          <Avatar name={account.name} size={58} color="#312e81" />
+          <Avatar name={profile.name} size={58} color="#312e81" photo />
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 18, fontWeight: '900', color: colors.ink }}>{account.name}</Text>
+            <Text style={{ fontSize: 18, fontWeight: '900', color: colors.ink }}>{profile.name}</Text>
             <Text style={ui.muted}>{account.email}</Text>
             <Text style={{ color: colors.green, fontWeight: '800', fontSize: 12.5 }}>● Online · MewHub Mail</Text>
           </View>
-          <Pressable onPress={() => toast('Profile editing opens with backend account')} hitSlop={8}>
-            <Ionicons name="create-outline" size={23} color={colors.purple} />
+          <Pressable onPress={() => setEditing(!editing)} hitSlop={8} accessibilityLabel="Edit profile">
+            <Ionicons name={editing ? 'close-outline' : 'create-outline'} size={23} color={colors.purple} />
           </Pressable>
         </View>
+        {editing ? (
+          <View style={[ui.card, { marginTop: 12, gap: 11 }]}>
+            <Text style={ui.h2}>Edit profile</Text>
+            <TextInput value={profile.name} onChangeText={(name) => setProfile({ ...profile, name })}
+              placeholder="Display name" placeholderTextColor={colors.muted} style={ui.input} />
+            <TextInput value={profile.signature} onChangeText={(signature) => setProfile({ ...profile, signature })}
+              placeholder="Signature" placeholderTextColor={colors.muted} style={ui.input} />
+            <Pressable onPress={() => { save('profile', profile); setEditing(false); toast('Profile saved'); }} style={ui.primaryBtn}>
+              <Text style={ui.primaryText}>Save profile</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         <View style={[ui.card, { marginTop: 14, paddingVertical: 4 }]}>
           <ToggleRow icon="notifications-outline" title="Notifications" sub="New mail alerts on this device" value={settings.notifications} onChange={set('notifications')} />
           <ToggleRow icon="funnel-outline" title="Smart Filters" sub="Auto-sort Official, Clients, Marketing, Spam" value={settings.smartFilters} onChange={set('smartFilters')} />
           <ToggleRow icon="sparkles-outline" title="AI summaries" sub="AI Agent one-line mail summaries" value={settings.aiSummary} onChange={set('aiSummary')} />
           <ToggleRow icon="eye-outline" title="Read receipts" sub="Know when your mail is opened" value={settings.readReceipts} onChange={set('readReceipts')} />
-          <ToggleRow icon="create-outline" title="Signature" sub="Md Rasel · rasel@mewhub.com" value={settings.signature} onChange={set('signature')} />
+          <ToggleRow icon="create-outline" title="Signature" sub={profile.signature} value={settings.signature} onChange={set('signature')} />
         </View>
 
         <View style={[ui.card, { marginTop: 14, paddingVertical: 4 }]}>
@@ -68,7 +84,7 @@ export function SettingsScreen(props: {
           ))}
         </View>
 
-        <Pressable onPress={() => toast('Signed out in demo — welcome back, Rasel')} style={[ui.ghostBtn, { marginTop: 16 }]}>
+        <Pressable onPress={props.signOut} style={[ui.ghostBtn, { marginTop: 16 }]}>
           <Text style={[ui.ghostText, { color: colors.red }]}>Sign out</Text>
         </Pressable>
       </ScrollView>

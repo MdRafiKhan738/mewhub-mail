@@ -29,6 +29,7 @@ export function HomeScreen(props: {
   toast: (t: string) => void;
   unreadCount: number;
   onBackFolder: () => void;
+  onCompose: () => void;
 }) {
   const { mails, filter, setFilter, query, setQuery, go, toast } = props;
   return (
@@ -117,12 +118,12 @@ export function HomeScreen(props: {
 
       <View style={[ui.card, ui.row, { justifyContent: 'space-around', paddingVertical: 14 }]}>
         {([
-          ['compose', 'create-outline', 'Compose'],
+          ['home', 'create-outline', 'Compose'],
           ['calendar', 'calendar-outline', 'Calendar'],
           ['meet', 'videocam-outline', 'Meet'],
           ['tasks', 'checkbox-outline', 'Tasks'],
         ] as [Screen, string, string][]).map(([screen, icon, label]) => (
-          <Pressable key={screen} onPress={() => go(screen)} style={{ alignItems: 'center', gap: 5, width: 68 }}>
+          <Pressable key={label} onPress={() => label === 'Compose' ? props.onCompose() : go(screen)} style={{ alignItems: 'center', gap: 5, width: 68 }}>
             <Ionicons name={icon as never} size={25} color={colors.purple} />
             <Text style={{ fontWeight: '800', fontSize: 13, color: colors.ink }}>{label}</Text>
           </Pressable>

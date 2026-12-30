@@ -38,6 +38,10 @@ export function ComposeScreen(props: {
   const [format, setFormat] = useState({ bold: false, italic: false, underline: false, strike: false });
   const [align, setAlign] = useState<'left' | 'center' | 'right'>('left');
   const [history, setHistory] = useState<string[]>([]);
+  const [fontSize, setFontSize] = useState(15);
+  const [expanded, setExpanded] = useState(false);
+  const [newRecipient, setNewRecipient] = useState('');
+  const [addingRecipient, setAddingRecipient] = useState(false);
   const [future, setFuture] = useState<string[]>([]);
 
   const valid = recipients.some((x) => x.includes('@')) && subject.trim().length > 0;
@@ -49,7 +53,7 @@ export function ComposeScreen(props: {
   }, [format]);
 
   const sync = (nextRecipients = recipients, nextSubject = subject, nextBody = body) => {
-    setDraft({ to: nextRecipients.join(', '), subject: nextSubject, body: nextBody });
+    setDraft({ to: nextRecipients.join(', '), subject: nextSubject, body: nextBody, attachment: attachments[0], priority });
   };
 
   useEffect(() => {
@@ -85,6 +89,7 @@ export function ComposeScreen(props: {
   const addAttachment = (name: string) => {
     const next = attachments.includes(name) ? `${name.replace(/(\.[^.]+)$/, '')}-${attachments.length + 1}$1` : name;
     setAttachments([...attachments, next]);
+    setDraft({ to: recipients.join(', '), subject, body, attachment: next, priority });
     toast(`${next} attached`);
   };
 
@@ -257,7 +262,7 @@ export function ComposeScreen(props: {
                   </View>
                 ))}
               </View>
-              <Pressable onPress={() => addRecipient('support@mewhub.com')} accessibilityLabel="Add recipient" style={s.roundBtn}>
+              <Pressable onPress={() => setAddingRecipient(!addingRecipient)} accessibilityLabel="Add recipient" style={s.roundBtn}>
                 <Ionicons name="person-add-outline" size={15} color={colors.purple} />
               </Pressable>
               <Pressable onPress={() => setShowCc(!showCc)} accessibilityLabel="Cc and Bcc" style={s.roundBtn}>
@@ -265,6 +270,21 @@ export function ComposeScreen(props: {
               </Pressable>
             </View>
 
+            {addingRecipient ? (
+              <>
+                <View style={s.divider} />
+                <View style={s.fieldRow}>
+                  <Text style={[s.fieldLabel, { width: 32 }]}>Add</Text>
+                  <TextInput value={newRecipient} onChangeText={setNewRecipient} placeholder="name@example.com"
+                    autoCapitalize="none" keyboardType="email-address" placeholderTextColor={colors.muted} style={s.inlineInput}
+                    onSubmitEditing={() => { if (newRecipient.includes('@')) { addRecipient(newRecipient.trim()); setNewRecipient(''); setAddingRecipient(false); } else toast('Enter a valid email'); }} />
+                  <Pressable onPress={() => { if (newRecipient.includes('@')) { addRecipient(newRecipient.trim()); setNewRecipient(''); setAddingRecipient(false); } else toast('Enter a valid email'); }}
+                    style={s.roundBtn} accessibilityLabel="Confirm recipient">
+                    <Ionicons name="checkmark" size={15} color={colors.purple} />
+                  </Pressable>
+                </View>
+              </>
+            ) : null}
             {showCc ? (
               <>
                 <View style={s.divider} />
@@ -298,7 +318,7 @@ export function ComposeScreen(props: {
             <View style={s.toolbar}>
               {toolButton('Undo', <Ionicons name="arrow-undo-outline" size={18} color={colors.ink} />, undo)}
               {toolButton('Redo', <Ionicons name="arrow-redo-outline" size={18} color={colors.ink} />, redo)}
-              <Pressable onPress={() => toast('Text style: Normal')} accessibilityLabel="Text style" style={s.aaBtn}>
+              <Pressable onPress={() => { const next = fontSize === 15 ? 17 : fontSize === 17 ? 19 : 15; setFontSize(next); toast(`Text size ${next}`); }} accessibilityLabel="Text style" style={s.aaBtn}>
                 <Text style={s.aaText}>Aa</Text>
                 <Ionicons name="chevron-down" size={11} color={colors.ink} />
               </Pressable>
@@ -328,7 +348,8 @@ export function ComposeScreen(props: {
                 textAlignVertical="top"
                 style={[
                   s.bodyInput,
-                  {
+                  expanded && { minHeight: 320 },
+                  { fontSize, lineHeight: fontSize + 7,
                     textAlign: align,
                     fontWeight: format.bold ? '800' : '400',
                     fontStyle: format.italic ? 'italic' : 'normal',
@@ -352,8 +373,8 @@ export function ComposeScreen(props: {
                   <Text style={s.editorFloatText}>A</Text>
                   <Ionicons name="sparkles" size={9} color="#f59e0b" style={s.sparkle} />
                 </Pressable>
-                <Pressable onPress={() => toast('Editor expanded')} accessibilityLabel="Expand editor" style={s.editorFloatBtn}>
-                  <Ionicons name="expand-outline" size={16} color={colors.purple} />
+                <Pressable onPress={() => setExpanded(!expanded)} accessibilityLabel="Expand editor" style={s.editorFloatBtn}>
+                  <Ionicons name={expanded ? 'contract-outline' : 'expand-outline'} size={16} color={colors.purple} />
                 </Pressable>
               </View>
             </View>

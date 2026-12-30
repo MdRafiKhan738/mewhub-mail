@@ -13,6 +13,7 @@ export function TasksScreen(props: {
   toast: (t: string) => void;
 }) {
   const [title, setTitle] = useState('');
+  const [filter, setFilter] = useState<'all' | 'active' | 'done'>('all');
   const done = props.tasks.filter((t) => t.done).length;
   const add = () => {
     if (!title.trim()) return;
@@ -38,8 +39,22 @@ export function TasksScreen(props: {
             <Ionicons name="add" size={22} color="#fff" />
           </Pressable>
         </View>
-        <View style={{ gap: 11, marginTop: 16 }}>
-          {props.tasks.map((task) => (
+        <View style={{ flexDirection: 'row', gap: 9, marginTop: 16 }}>
+          {(['all', 'active', 'done'] as const).map((f) => (
+            <Pressable key={f} onPress={() => setFilter(f)}
+              style={{ paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: filter === f ? colors.purple : '#fff', borderWidth: 1, borderColor: colors.line }}>
+              <Text style={{ fontWeight: '900', color: filter === f ? '#fff' : colors.ink, textTransform: 'capitalize' }}>{f}</Text>
+            </Pressable>
+          ))}
+          {done > 0 ? (
+            <Pressable onPress={() => { props.setTasks(props.tasks.filter((t) => !t.done)); props.toast('Completed tasks cleared'); }}
+              style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: colors.soft }}>
+              <Text style={{ fontWeight: '900', color: colors.deep }}>Clear done</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        <View style={{ gap: 11, marginTop: 14 }}>
+          {props.tasks.filter((t) => filter === 'all' || (filter === 'done') === t.done).map((task) => (
             <View key={task.id} style={[ui.card, ui.row, { gap: 12 }]}>
               <Pressable
                 onPress={() => props.setTasks(props.tasks.map((t) => t.id === task.id ? { ...t, done: !t.done } : t))}

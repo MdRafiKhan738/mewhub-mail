@@ -12,6 +12,7 @@ export function FoldersScreen(props: {
   counts: Record<string, number>;
   pickFolder: (f: FolderId | 'inbox', label: string) => void;
   go: (s: Screen) => void;
+  goHome: () => void;
   openMore: (s: MoreSection) => void;
   toast: (t: string) => void;
   back: () => void;
@@ -44,7 +45,7 @@ export function FoldersScreen(props: {
         </Pressable>
         <Logo size={42} />
         <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900', flex: 1 }}>Post Office</Text>
-        <Pressable onPress={() => go('home')} hitSlop={10} accessibilityLabel="Close folders">
+        <Pressable onPress={props.goHome} hitSlop={10} accessibilityLabel="Close folders">
           <Ionicons name="close" size={28} color="#fff" />
         </Pressable>
       </LinearGradient>

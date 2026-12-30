@@ -7,8 +7,12 @@ Post Office reference UI: purple playful mail client for
 Frontend only with complete interactive demo data. Every control works:
 search, filters, folders, star, read, archive/spam/trash, reply/forward,
 compose/send/schedule/drafts, AI Agent summaries and draft replies,
-settings, calendar, meet, tasks, contacts, templates, labels, custom
-folders, storage and security.
+settings, calendar, meet (lobby, real web camera/mic preview, screen
+share, chat, participants, captions, raise hand, leave/rejoin), tasks,
+contacts, templates, labels, custom folders, storage and security.
+Navigation: bottom tabs are roots (history cleared), every other screen
+pushes with a visible back button, Android hardware back is handled, and
+no screen can strand the user.
 
 ## Run
 
@@ -30,7 +34,7 @@ src/
     HomeScreen.tsx  FoldersScreen.tsx  MailDetailScreen.tsx
     ComposeScreen.tsx  AiAgentScreen.tsx  SettingsScreen.tsx
     CalendarScreen.tsx  MeetScreen.tsx  TasksScreen.tsx
-    MoreScreen.tsx  NotificationsScreen.tsx  index.ts
+    MoreScreen.tsx  NotificationsScreen.tsx  SignInScreen.tsx  index.ts
   components/           # ui.tsx (Logo/Avatar/MailRow/BottomNav/Toast), MewCat.tsx
   data/index.ts         # demo seeds — BACKEND SWAP POINT
   types/index.ts        # Mail, FolderId, Screen, Task, Event, Contact…

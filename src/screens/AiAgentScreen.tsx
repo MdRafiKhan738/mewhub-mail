@@ -32,8 +32,13 @@ export function AiAgentScreen(props: {
       answer = 'I drafted a reply to Mixubites — tap “Use draft” below to open it in Compose.';
     } else if (/spam|marketing/i.test(q)) {
       answer = 'Smart Filters already separated Marketing and Spam. Your inbox stays clean.';
+    } else if (/find|search|where/i.test(q)) {
+      const hit = props.mails.find((m) => q.toLowerCase().split(/\s+/).some((w) => w.length > 3 && `${m.sender} ${m.subject}`.toLowerCase().includes(w)));
+      answer = hit ? `Found it: “${hit.subject}” from ${hit.sender} (${hit.time}). It is in your ${hit.folder} folder.` : 'I could not find that mail. Try the sender name, like “find Mixubites”.';
+    } else if (/meet|calendar|schedule|task/i.test(q)) {
+      answer = 'Your next meeting is the Mixubites partnership call, Thursday 3 PM on MewHub Meet. Open Meet from Home to join, or Calendar to reschedule.';
     }
-    setMsgs([...msgs, { id: `m${Date.now()}`, from: 'me', text: q }, { id: `a${Date.now()}`, from: 'ai', text: answer }]);
+    setMsgs((prev) => [...prev, { id: `m${Date.now()}`, from: 'me', text: q }, { id: `a${Date.now()}`, from: 'ai', text: answer }]);
     setInput('');
   };
 

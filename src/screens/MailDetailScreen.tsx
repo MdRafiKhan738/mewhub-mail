@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Avatar, ScreenHeader } from '../components/ui';
 import { MewCat } from '../components/MewCat';
 import { colors, ui } from '../theme';
-import { summarize } from '../utils';
+import { downloadText, summarize } from '../utils';
 import type { ComposeDraft, FolderId, Mail } from '../types';
 
 export function MailDetailScreen(props: {
@@ -12,11 +12,13 @@ export function MailDetailScreen(props: {
   back: () => void;
   toggleStar: (id: string) => void;
   move: (id: string, folder: FolderId, label: string) => void;
+  snooze: (id: string) => void;
   composeWith: (draft: ComposeDraft) => void;
   toast: (t: string) => void;
 }) {
   const { mail, back, move, composeWith, toast } = props;
   const [summary, setSummary] = useState('');
+  const [preview, setPreview] = useState(false);
   const action = (icon: string, label: string, fn: () => void, color = colors.purple) => (
     <Pressable key={label} onPress={fn} style={s.action}>
       <Ionicons name={icon as never} size={22} color={color} />
@@ -63,11 +65,22 @@ export function MailDetailScreen(props: {
         <View style={[ui.card, { marginTop: 14 }]}>
           <Text style={{ fontSize: 15.5, lineHeight: 24, color: colors.ink }}>{mail.body}</Text>
           {mail.attachment ? (
-            <Pressable onPress={() => toast(`Opening ${mail.attachment}`)} style={[ui.row, s.attach]}>
+            <Pressable onPress={() => setPreview(!preview)} style={[ui.row, s.attach]}>
               <Ionicons name="document-attach-outline" size={24} color={colors.purple} />
               <Text style={{ flex: 1, fontWeight: '800', color: colors.ink }}>{mail.attachment}</Text>
-              <Ionicons name="download-outline" size={21} color={colors.purple} />
+              <Ionicons name={preview ? 'chevron-up' : 'eye-outline'} size={21} color={colors.purple} />
             </Pressable>
+          ) : null}
+          {mail.attachment && preview ? (
+            <View style={{ marginTop: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 14, gap: 8 }}>
+              <Text style={{ fontWeight: '900', color: colors.ink }}>{mail.attachment}</Text>
+              <Text style={ui.muted}>From {mail.sender} · {mail.subject}</Text>
+              <Pressable onPress={() => { downloadText(mail.attachment || 'attachment.txt', `${mail.subject}\n\n${mail.body}`); toast('Attachment downloaded'); }}
+                style={[ui.ghostBtn, { flexDirection: 'row', gap: 8 }]}>
+                <Ionicons name="download-outline" size={18} color={colors.deep} />
+                <Text style={ui.ghostText}>Download</Text>
+              </Pressable>
+            </View>
           ) : null}
         </View>
 
@@ -90,7 +103,7 @@ export function MailDetailScreen(props: {
 
         <View style={[ui.card, ui.row, { justifyContent: 'space-around', marginTop: 14, paddingVertical: 12 }]}>
           {action('archive-outline', 'Archive', () => move(mail.id, 'archive', 'Archived'))}
-          {action('time-outline', 'Snooze', () => toast('Snoozed until tomorrow 9 AM'))}
+          {action('time-outline', 'Snooze', () => props.snooze(mail.id))}
           {action('shield-outline', 'Spam', () => move(mail.id, 'spam', 'Moved to Spam'), '#f97316')}
           {action('trash-outline', 'Trash', () => move(mail.id, 'trash', 'Moved to Trash'), colors.red)}
         </View>
