@@ -52,8 +52,16 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToastText(''), 2600);
   };
 
-  const go = (next: Screen) => setScreen(next);
-  const backHome = () => setScreen('home');
+  const [history, setHistory] = useState<Screen[]>([]);
+  const go = (next: Screen) => { if (next !== screen) { setHistory((h) => [...h.slice(-19), screen]); setScreen(next); } };
+  const back = () => {
+    setHistory((h) => {
+      const prev = h[h.length - 1];
+      setScreen(prev && prev !== screen ? prev : 'home');
+      return h.slice(0, -1);
+    });
+  };
+  const backHome = back;
 
   const counts = useMemo(() => {
     const result: Record<string, number> = {};
@@ -61,8 +69,7 @@ export default function App() {
       if (m.folder !== 'inbox') result[m.folder] = (result[m.folder] || 0) + 1;
       if (m.important && m.folder === 'inbox') result.important = (result.important || 0) + 1;
     });
-    // Reference badge counts (12/28/16/43/5/8) for the demo inbox.
-    return { ...result, important: 12, official: 28, clients: 16, marketing: 43, personal: 5, spam: 8 };
+    return result;
   }, [mails]);
 
   const visibleMails = useMemo(() => {
@@ -86,7 +93,7 @@ export default function App() {
   const openMail = (mail: Mail) => {
     setMails(mails.map((m) => m.id === mail.id ? { ...m, unread: false } : m));
     setSelectedId(mail.id);
-    setScreen('detail');
+    go('detail');
   };
   const toggleStar = (id: string) => setMails(mails.map((m) => m.id === id ? { ...m, starred: !m.starred } : m));
   const moveMail = (id: string, target: FolderId, label: string) => {
@@ -101,8 +108,8 @@ export default function App() {
     setQuery('');
     setScreen('home');
   };
-  const composeWith = (next: ComposeDraft) => { setDraft(next); setScreen('compose'); };
-  const openMore = (section: MoreSection) => { setMoreSection(section); setScreen('more'); };
+  const composeWith = (next: ComposeDraft) => { setDraft(next); go('compose'); };
+  const openMore = (section: MoreSection) => { setMoreSection(section); go('more'); };
 
   const sendMail = (scheduledFor?: string) => {
     const sent: Mail = {
@@ -135,10 +142,11 @@ export default function App() {
         {screen === 'home' && (
           <HomeScreen mails={visibleMails} filter={filter} setFilter={setFilter}
             query={query} setQuery={setQuery} folderLabel={folderLabel}
-            openMail={openMail} toggleStar={toggleStar} go={go} toast={toast} unreadCount={unreadCount} />
+            openMail={openMail} toggleStar={toggleStar} go={go} toast={toast} unreadCount={unreadCount}
+            onBackFolder={() => pickFolder('inbox', 'Inbox')} />
         )}
         {screen === 'folders' && (
-          <FoldersScreen counts={counts} pickFolder={pickFolder} go={go} openMore={openMore} toast={toast} />
+          <FoldersScreen counts={counts} pickFolder={pickFolder} go={go} openMore={openMore} toast={toast} back={back} />
         )}
         {screen === 'detail' && selected && (
           <MailDetailScreen mail={selected} back={backHome} toggleStar={toggleStar}
